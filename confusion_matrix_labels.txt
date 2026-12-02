@@ -1,0 +1,19 @@
+Backdoor Installation
+Brute Force Attack
+Business Email Compromise
+Command and Control
+Credential Dumping
+Credential Harvesting
+Cryptojacking
+DDoS Attack
+Data Breach
+Data Leak
+Insider Threat
+Living-off-the-Land Attack
+Malware Infection
+Phishing
+Privilege Escalation
+Ransomware
+SQL Injection
+Supply Chain Attack
+Zero-Day Exploit

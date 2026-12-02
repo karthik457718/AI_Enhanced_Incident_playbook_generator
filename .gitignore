@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+users.db
+incidents.json
+generated_playbook.csv
+static/playbook_*.pdf
+static/playbook_*.docx

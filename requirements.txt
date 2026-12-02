@@ -1,0 +1,9 @@
+# Python 3.8+ required. Install: pip install -r requirements.txt
+# Also required at runtime (not via pip): playbook.csv in project root
+flask
+pandas
+scikit-learn
+numpy
+python-docx
+reportlab
+scapy

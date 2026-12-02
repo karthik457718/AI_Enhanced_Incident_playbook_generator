@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIRS - Operator Sign In</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Cold Luxury Cobalt & Alabaster */
+            --alabaster: #F7F5F1;
+            --alabaster-dim: #EDEAE3;
+            --ink: #14161C;
+            --cobalt: #1E3A8A;
+            --cobalt-deep: #172E6E;
+            --cobalt-bright: #3457D5;
+            --steel: #6B7280;
+            --hairline: #D9D5CC;
+
+            /* Desaturated Status */
+            --status-caution: #A8763E;
+            --status-critical: #7A2E2E;
+            --status-critical-bg: rgba(122, 46, 46, 0.08);
+            --status-critical-border: rgba(122, 46, 46, 0.28);
+
+            --radius: 6px;
+
+            --font-display: 'Newsreader', Georgia, serif;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--alabaster);
+            color: var(--ink);
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.55;
+        }
+
+        a:focus-visible, button:focus-visible, input:focus-visible {
+            outline: 2px solid var(--cobalt-bright);
+            outline-offset: 2px;
+        }
+
+        /* ================= 55/45 SPLIT-SCREEN COMPOSITION ================= */
+        .split-shell {
+            display: grid;
+            grid-template-columns: 55fr 45fr;
+            min-height: 100dvh;
+        }
+
+        /* Left Brand & Watermark Panel */
+        .brand-panel {
+            position: relative;
+            background: linear-gradient(155deg, #1E3A8A 0%, #142866 100%);
+            color: var(--alabaster);
+            padding: 36px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            border-right: 1px solid var(--cobalt-bright);
+        }
+
+        /* Quiet Radar Telemetry Watermark */
+        .radar-watermark {
+            position: absolute;
+            right: -110px;
+            bottom: -110px;
+            width: 520px;
+            height: 520px;
+            border-radius: 50%;
+            border: 1px solid rgba(247, 245, 241, 0.12);
+            pointer-events: none;
+        }
+
+        .radar-watermark-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px solid rgba(247, 245, 241, 0.09);
+        }
+
+        .rw-1 { width: 68%; height: 68%; }
+        .rw-2 { width: 38%; height: 38%; }
+
+        .rw-axis-h, .rw-axis-v {
+            position: absolute;
+            background: rgba(247, 245, 241, 0.07);
+        }
+
+        .rw-axis-h { top: 50%; left: 0; right: 0; height: 1px; }
+        .rw-axis-v { left: 50%; top: 0; bottom: 0; width: 1px; }
+
+        .rw-sweep {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0deg, rgba(247, 245, 241, 0.11) 28deg, transparent 56deg);
+            animation: rw-spin 8s linear infinite;
+        }
+
+        @keyframes rw-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .brand-top {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--alabaster);
+        }
+
+        .brand-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius);
+            background: rgba(247, 245, 241, 0.14);
+            border: 1px solid rgba(247, 245, 241, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--alabaster);
+        }
+
+        .brand-name {
+            font-size: 14.5px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .overview-link {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(247, 245, 241, 0.78);
+            text-decoration: none;
+            transition: color 150ms ease;
+        }
+
+        .overview-link:hover {
+            color: #FFFFFF;
+        }
+
+        .brand-statement {
+            position: relative;
+            z-index: 1;
+            max-width: 44ch;
+            margin: auto 0;
+            padding: 40px 0;
+        }
+
+        .brand-headline {
+            font-family: var(--font-display);
+            font-size: clamp(2.1rem, 3.2vw, 2.9rem);
+            font-weight: 500;
+            line-height: 1.1;
+            letter-spacing: -0.025em;
+            color: var(--alabaster);
+            margin-bottom: 16px;
+            text-wrap: balance;
+        }
+
+        .brand-sub {
+            font-size: 15px;
+            color: rgba(247, 245, 241, 0.78);
+            line-height: 1.65;
+        }
+
+        .brand-footer {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding-top: 20px;
+            border-top: 1px solid rgba(247, 245, 241, 0.16);
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: rgba(247, 245, 241, 0.72);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Right Form Panel */
+        .form-panel {
+            background-color: var(--alabaster);
+            background-image:
+                repeating-linear-gradient(90deg, transparent 0 78px, rgba(30, 58, 138, 0.035) 78px 79px),
+                repeating-linear-gradient(0deg, transparent 0 78px, rgba(30, 58, 138, 0.035) 78px 79px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 28px;
+        }
+
+        .auth-wrap {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* Demoted Toast-Style Status Strip Above Card */
+        .status-strip {
+            display: none;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 12px;
+            border-radius: var(--radius);
+            font-size: 12.5px;
+            font-weight: 500;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .status-strip.visible {
+            display: flex;
+        }
+
+        .status-strip.is-info {
+            background: var(--alabaster-dim);
+            border: 1px solid var(--hairline);
+            color: var(--steel);
+        }
+
+        .status-strip.is-error {
+            background: var(--status-critical-bg);
+            border: 1px solid var(--status-critical-border);
+            color: var(--status-critical);
+        }
+
+        .auth-card {
+            background: var(--alabaster);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius);
+            padding: 28px 26px;
+        }
+
+        /* Unified Segmented Control (used for both Mode & Method) */
+        .seg-track {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3px;
+            padding: 3px;
+            background: var(--alabaster-dim);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+        }
+
+        .seg-track.is-compact {
+            margin-bottom: 18px;
+        }
+
+        .seg-option {
+            padding: 7px 12px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--steel);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 150ms ease, color 150ms ease;
+            touch-action: manipulation;
+        }
+
+        .seg-option:hover {
+            color: var(--ink);
+        }
+
+        .seg-option[aria-selected="true"],
+        .seg-option[aria-pressed="true"] {
+            background: var(--cobalt);
+            color: var(--alabaster);
+            font-weight: 600;
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 13.5px;
+            color: var(--steel);
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        /* Plain Sentence-Case Grotesk Labels (not mono all-caps) */
+        .form-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .label-meta {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--steel);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            min-width: 0;
+            padding: 10px 12px;
+            background: var(--alabaster-dim);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius);
+            color: var(--ink);
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 150ms ease;
+            touch-action: manipulation;
+        }
+
+        /* Neutralize browser autofill blue/yellow tint */
+        .form-input:-webkit-autofill,
+        .form-input:-webkit-autofill:hover,
+        .form-input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #EDEAE3 inset !important;
+            -webkit-text-fill-color: #14161C !important;
+            caret-color: #14161C;
+        }
+
+        .form-input::placeholder {
+            color: #9CA3AF;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--cobalt);
+        }
+
+        .pw-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--steel);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .pw-toggle:hover {
+            color: var(--ink);
+        }
+
+        .strength-track {
+            height: 3px;
+            background: var(--hairline);
+            border-radius: 2px;
+            margin-top: 7px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--cobalt);
+            transition: width 0.2s ease, background-color 0.2s ease;
+        }
+
+        /* 6-Digit OTP Grid */
+        .otp-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 8px;
+            width: 100%;
+            margin: 8px 0 10px 0;
+        }
+
+        .otp-digit {
+            width: 100%;
+            min-width: 0;
+            height: 46px;
+            padding: 0;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 18px;
+            font-weight: 600;
+            background: var(--alabaster-dim);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius);
+            color: var(--ink);
+            transition: border-color 150ms ease;
+            touch-action: manipulation;
+        }
+
+        .otp-digit:focus {
+            outline: none;
+            border-color: var(--cobalt);
+        }
+
+        .otp-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--steel);
+            margin-bottom: 16px;
+        }
+
+        .otp-target {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .link-btn {
+            background: transparent;
+            border: none;
+            color: var(--cobalt);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            padding: 2px 4px;
+            flex-shrink: 0;
+        }
+
+        .link-btn:disabled {
+            color: var(--steel);
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        /* Unified 6px Instrument Buttons */
+        .btn-primary {
+            width: 100%;
+            padding: 11px 18px;
+            background: var(--cobalt);
+            color: var(--alabaster);
+            border: 1px solid var(--cobalt);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+            touch-action: manipulation;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--cobalt-deep);
+            border-color: var(--cobalt-deep);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 10px 16px;
+            margin-top: 8px;
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 150ms ease, transform 150ms ease;
+            touch-action: manipulation;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--cobalt);
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--steel);
+        }
+
+        .security-note svg {
+            color: var(--cobalt);
+            flex-shrink: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 900px) {
+            .split-shell {
+                grid-template-columns: 1fr;
+            }
+            .brand-panel {
+                padding: 24px;
+            }
+            .brand-statement {
+                padding: 24px 0;
+            }
+            .radar-watermark {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rw-sweep {
+                animation: none !important;
+            }
+            *, *::before, *::after {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="split-shell">
+        <!-- Left 55%: Deep Cobalt Brand & Watermark Panel -->
+        <aside class="brand-panel">
+            <div class="radar-watermark" aria-hidden="true">
+                <div class="radar-watermark-ring rw-1"></div>
+                <div class="radar-watermark-ring rw-2"></div>
+                <div class="rw-axis-h"></div>
+                <div class="rw-axis-v"></div>
+                <div class="rw-sweep"></div>
+            </div>
+
+            <div class="brand-top">
+                <a href="/" class="brand-mark">
+                    <span class="brand-icon" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </span>
+                    <span class="brand-name">AIRS</span>
+                </a>
+                <a href="/" class="overview-link">&larr; Overview</a>
+            </div>
+
+            <div class="brand-statement">
+                <h2 class="brand-headline">Two-stage ML. NIST-aligned response.</h2>
+                <p class="brand-sub">
+                    Authenticate to inspect packet captures, separate routine baseline traffic from active threats, and export audit-ready incident playbooks.
+                </p>
+            </div>
+
+            <div class="brand-footer">
+                <span>NIST SP 800-61 Rev.&nbsp;2</span>
+                <span>97.1% F1</span>
+                <span>&lt;&nbsp;14ms inference</span>
+            </div>
+        </aside>
+
+        <!-- Right 45%: Alabaster Form Panel -->
+        <main class="form-panel">
+            <div class="auth-wrap">
+                <!-- Demoted Toast-Style Status Strip Above Card -->
+                <div id="alertError" class="status-strip is-error {% if error %}visible{% endif %}" role="alert" aria-live="polite">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span id="alertErrorText">{{ error or '' }}</span>
+                </div>
+                <div id="alertSuccess" class="status-strip is-info {% if logged_out %}visible{% endif %}" role="status" aria-live="polite">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span id="alertSuccessText">{% if logged_out %}You have been securely signed out.{% endif %}</span>
+                </div>
+
+                <div class="auth-card">
+                    <!-- Segmented Mode Toggle -->
+                    <div class="seg-track" role="tablist" aria-label="Authentication Mode">
+                        <button
+                            type="button"
+                            class="seg-option"
+                            id="tab-signin"
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="panel-signin"
+                            onclick="switchMode('signin')"
+                        >Sign In</button>
+                        <button
+                            type="button"
+                            class="seg-option"
+                            id="tab-signup"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="panel-signup"
+                            onclick="switchMode('signup')"
+                        >Create Account</button>
+                    </div>
+
+                    <!-- SIGN IN -->
+                    <section id="panel-signin" role="tabpanel" aria-labelledby="tab-signin">
+                        <h1 class="card-title">Operator Sign In</h1>
+                        <p class="card-subtitle">Authenticate with your password or an email OTP.</p>
+
+                        <!-- Identical Segmented Control for Method -->
+                        <div class="seg-track is-compact" role="group" aria-label="Sign in method">
+                            <button type="button" class="seg-option" id="pill-pw" aria-pressed="true" onclick="switchSigninMethod('password')">
+                                Password
+                            </button>
+                            <button type="button" class="seg-option" id="pill-otp" aria-pressed="false" onclick="switchSigninMethod('otp')">
+                                Email OTP
+                            </button>
+                        </div>
+
+                        <form id="signinPasswordForm" onsubmit="handlePasswordSignIn(event)">
+                            <div class="form-group">
+                                <label class="form-label" for="signinEmailPw">Email</label>
+                                <input
+                                    id="signinEmailPw"
+                                    class="form-input"
+                                    type="email"
+                                    autocomplete="email"
+                                    required
+                                    placeholder="analyst@company.com"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="signinPassword">Password</label>
+                                <div class="input-wrap">
+                                    <input
+                                        id="signinPassword"
+                                        class="form-input"
+                                        type="password"
+                                        autocomplete="current-password"
+                                        required
+                                        placeholder="Enter password"
+                                        style="padding-right: 38px;"
+                                    >
+                                    <button type="button" class="pw-toggle" aria-label="Show password" onclick="togglePassword('signinPassword', this)">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                            <circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary" id="btnSigninPw">
+                                Sign In
+                            </button>
+                        </form>
+
+                        <form id="signinOtpRequestForm" class="hidden" onsubmit="handleSendOtp(event, 'signin')">
+                            <div class="form-group">
+                                <label class="form-label" for="signinEmailOtp">Registered email</label>
+                                <input
+                                    id="signinEmailOtp"
+                                    class="form-input"
+                                    type="email"
+                                    autocomplete="email"
+                                    required
+                                    placeholder="analyst@company.com"
+                                >
+                            </div>
+
+                            <button type="submit" class="btn-primary" id="btnSendSigninOtp">
+                                Send Sign-In OTP
+                            </button>
+                        </form>
+
+                        <form id="signinOtpVerifyForm" class="hidden" onsubmit="handleVerifyOtp(event, 'signin')">
+                            <div class="form-group">
+                                <label class="form-label" for="signin-otp-0">
+                                    <span>Verification code</span>
+                                    <span id="signinTimer" class="label-meta">05:00</span>
+                                </label>
+                                <div class="otp-grid" data-otp-group="signin">
+                                    <input id="signin-otp-0" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" required>
+                                    <input id="signin-otp-1" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" required>
+                                    <input id="signin-otp-2" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" required>
+                                    <input id="signin-otp-3" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" required>
+                                    <input id="signin-otp-4" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" required>
+                                    <input id="signin-otp-5" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" required>
+                                </div>
+                                <div class="otp-meta">
+                                    <span id="signinTargetLabel" class="otp-target">Sent to email</span>
+                                    <button type="button" class="link-btn" id="btnResendSignin" onclick="resendOtp('signin')">Resend OTP</button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary" id="btnVerifySigninOtp">
+                                Verify &amp; Sign In
+                            </button>
+                            <button type="button" class="btn-secondary" onclick="resetOtpStep('signin')">
+                                Change Email
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- CREATE ACCOUNT -->
+                    <section id="panel-signup" class="hidden" role="tabpanel" aria-labelledby="tab-signup">
+                        <h1 class="card-title">Create Account</h1>
+                        <p class="card-subtitle">Verify your email with a 6-digit OTP to register.</p>
+
+                        <form id="signupRequestForm" onsubmit="handleSendOtp(event, 'signup')">
+                            <div class="form-group">
+                                <label class="form-label" for="signupName">Full name</label>
+                                <input
+                                    id="signupName"
+                                    class="form-input"
+                                    type="text"
+                                    autocomplete="name"
+                                    minlength="2"
+                                    required
+                                    placeholder="Karthik Nair"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="signupEmail">Email</label>
+                                <input
+                                    id="signupEmail"
+                                    class="form-input"
+                                    type="email"
+                                    autocomplete="email"
+                                    required
+                                    placeholder="analyst@company.com"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="signupPassword">
+                                    <span>Password</span>
+                                    <span id="pwStrengthLabel" class="label-meta">Min 8 chars</span>
+                                </label>
+                                <div class="input-wrap">
+                                    <input
+                                        id="signupPassword"
+                                        class="form-input"
+                                        type="password"
+                                        autocomplete="new-password"
+                                        minlength="8"
+                                        required
+                                        placeholder="At least 8 characters"
+                                        style="padding-right: 38px;"
+                                        oninput="updatePasswordStrength(this.value)"
+                                    >
+                                    <button type="button" class="pw-toggle" aria-label="Show password" onclick="togglePassword('signupPassword', this)">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                            <circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="strength-track" aria-hidden="true">
+                                    <div class="strength-fill" id="pwStrengthFill"></div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary" id="btnSendSignupOtp">
+                                Send Verification OTP
+                            </button>
+                        </form>
+
+                        <form id="signupVerifyForm" class="hidden" onsubmit="handleVerifyOtp(event, 'signup')">
+                            <div class="form-group">
+                                <label class="form-label" for="signup-otp-0">
+                                    <span>Verification code</span>
+                                    <span id="signupTimer" class="label-meta">05:00</span>
+                                </label>
+                                <div class="otp-grid" data-otp-group="signup">
+                                    <input id="signup-otp-0" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" required>
+                                    <input id="signup-otp-1" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" required>
+                                    <input id="signup-otp-2" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" required>
+                                    <input id="signup-otp-3" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" required>
+                                    <input id="signup-otp-4" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" required>
+                                    <input id="signup-otp-5" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" required>
+                                </div>
+                                <div class="otp-meta">
+                                    <span id="signupTargetLabel" class="otp-target">Sent to email</span>
+                                    <button type="button" class="link-btn" id="btnResendSignup" onclick="resendOtp('signup')">Resend OTP</button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary" id="btnVerifySignupOtp">
+                                Verify &amp; Create Account
+                            </button>
+                            <button type="button" class="btn-secondary" onclick="resetOtpStep('signup')">
+                                Edit Details
+                            </button>
+                        </form>
+                    </section>
+                </div>
+
+                <!-- Security Reassurance Footer Note -->
+                <div class="security-note">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <span>Encrypted, audit-logged operator authentication</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentMode = "{{ mode | default('signin') }}";
+        const timers = { signin: null, signup: null };
+
+        function clearAlerts() {
+            const err = document.getElementById("alertError");
+            const ok = document.getElementById("alertSuccess");
+            document.getElementById("alertErrorText").textContent = "";
+            err.classList.remove("visible");
+            document.getElementById("alertSuccessText").textContent = "";
+            ok.classList.remove("visible");
+        }
+
+        function showError(msg) {
+            const err = document.getElementById("alertError");
+            const ok = document.getElementById("alertSuccess");
+            ok.classList.remove("visible");
+            document.getElementById("alertErrorText").textContent = msg;
+            err.classList.add("visible");
+        }
+
+        function showSuccess(msg) {
+            const err = document.getElementById("alertError");
+            const ok = document.getElementById("alertSuccess");
+            err.classList.remove("visible");
+            document.getElementById("alertSuccessText").textContent = msg;
+            ok.classList.add("visible");
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            clearAlerts();
+            const tabIn = document.getElementById("tab-signin");
+            const tabUp = document.getElementById("tab-signup");
+            const panelIn = document.getElementById("panel-signin");
+            const panelUp = document.getElementById("panel-signup");
+
+            if (mode === "signup") {
+                tabIn.setAttribute("aria-selected", "false");
+                tabUp.setAttribute("aria-selected", "true");
+                panelIn.classList.add("hidden");
+                panelUp.classList.remove("hidden");
+            } else {
+                tabIn.setAttribute("aria-selected", "true");
+                tabUp.setAttribute("aria-selected", "false");
+                panelUp.classList.add("hidden");
+                panelIn.classList.remove("hidden");
+            }
+        }
+
+        function switchSigninMethod(method) {
+            clearAlerts();
+            const pillPw = document.getElementById("pill-pw");
+            const pillOtp = document.getElementById("pill-otp");
+            const formPw = document.getElementById("signinPasswordForm");
+            const formOtpReq = document.getElementById("signinOtpRequestForm");
+            const formOtpVer = document.getElementById("signinOtpVerifyForm");
+
+            formOtpVer.classList.add("hidden");
+            if (method === "otp") {
+                pillPw.setAttribute("aria-pressed", "false");
+                pillOtp.setAttribute("aria-pressed", "true");
+                formPw.classList.add("hidden");
+                formOtpReq.classList.remove("hidden");
+            } else {
+                pillPw.setAttribute("aria-pressed", "true");
+                pillOtp.setAttribute("aria-pressed", "false");
+                formOtpReq.classList.add("hidden");
+                formPw.classList.remove("hidden");
+            }
+        }
+
+        function togglePassword(inputId, btn) {
+            const el = document.getElementById(inputId);
+            const isHidden = el.type === "password";
+            el.type = isHidden ? "text" : "password";
+            btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+        }
+
+        function updatePasswordStrength(val) {
+            const fill = document.getElementById("pwStrengthFill");
+            const label = document.getElementById("pwStrengthLabel");
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+            if (/\d/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            const widths = ["0%", "25%", "50%", "75%", "100%"];
+            const labels = ["Min 8 chars", "Weak", "Fair", "Good", "Strong"];
+            const colors = ["#D9D5CC", "#7A2E2E", "#A8763E", "#3457D5", "#1E3A8A"];
+            fill.style.width = widths[score];
+            fill.style.backgroundColor = colors[score];
+            label.textContent = labels[score];
+        }
+
+        async function handlePasswordSignIn(e) {
+            e.preventDefault();
+            clearAlerts();
+            const btn = document.getElementById("btnSigninPw");
+            btn.disabled = true;
+
+            try {
+                const res = await fetch("/auth/signin-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email: document.getElementById("signinEmailPw").value.trim(),
+                        password: document.getElementById("signinPassword").value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showError(data.error || "Sign in failed.");
+                    btn.disabled = false;
+                    return;
+                }
+                window.location.href = data.redirect || "/dashboard";
+            } catch (err) {
+                showError("Network error while signing in.");
+                btn.disabled = false;
+            }
+        }
+
+        function startCountdown(purpose, seconds) {
+            if (timers[purpose]) clearInterval(timers[purpose]);
+            const timerEl = document.getElementById(purpose === "signup" ? "signupTimer" : "signinTimer");
+            let remaining = seconds;
+
+            const render = () => {
+                const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+                const s = String(remaining % 60).padStart(2, "0");
+                timerEl.textContent = `${m}:${s}`;
+            };
+            render();
+
+            timers[purpose] = setInterval(() => {
+                remaining--;
+                if (remaining <= 0) {
+                    clearInterval(timers[purpose]);
+                    timerEl.textContent = "Expired";
+                    return;
+                }
+                render();
+            }, 1000);
+        }
+
+        async function handleSendOtp(e, purpose) {
+            if (e) e.preventDefault();
+            clearAlerts();
+
+            const isSignup = purpose === "signup";
+            const btn = document.getElementById(isSignup ? "btnSendSignupOtp" : "btnSendSigninOtp");
+            btn.disabled = true;
+
+            const payload = isSignup
+                ? {
+                    purpose: "signup",
+                    full_name: document.getElementById("signupName").value.trim(),
+                    email: document.getElementById("signupEmail").value.trim(),
+                    password: document.getElementById("signupPassword").value
+                }
+                : {
+                    purpose: "signin",
+                    email: document.getElementById("signinEmailOtp").value.trim()
+                };
+
+            try {
+                const res = await fetch("/auth/send-otp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.ok) {
+                    showError(data.error || "Could not send verification code.");
+                    btn.disabled = false;
+                    return;
+                }
+
+                if (isSignup) {
+                    document.getElementById("signupRequestForm").classList.add("hidden");
+                    document.getElementById("signupVerifyForm").classList.remove("hidden");
+                    document.getElementById("signupTargetLabel").textContent = payload.email;
+                } else {
+                    document.getElementById("signinOtpRequestForm").classList.add("hidden");
+                    document.getElementById("signinOtpVerifyForm").classList.remove("hidden");
+                    document.getElementById("signinTargetLabel").textContent = payload.email;
+                }
+
+                showSuccess(data.message);
+                startCountdown(purpose, data.expires_in_seconds || 300);
+
+                const firstDigit = document.getElementById(`${purpose}-otp-0`);
+                if (firstDigit) firstDigit.focus();
+            } catch (err) {
+                showError("Network error while sending OTP.");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function resendOtp(purpose) {
+            handleSendOtp(null, purpose);
+        }
+
+        function resetOtpStep(purpose) {
+            clearAlerts();
+            if (timers[purpose]) clearInterval(timers[purpose]);
+            document.querySelectorAll(`[data-otp-group="${purpose}"] .otp-digit`).forEach(el => el.value = "");
+
+            if (purpose === "signup") {
+                document.getElementById("signupVerifyForm").classList.add("hidden");
+                document.getElementById("signupRequestForm").classList.remove("hidden");
+            } else {
+                document.getElementById("signinOtpVerifyForm").classList.add("hidden");
+                document.getElementById("signinOtpRequestForm").classList.remove("hidden");
+            }
+        }
+
+        async function handleVerifyOtp(e, purpose) {
+            e.preventDefault();
+            clearAlerts();
+
+            const isSignup = purpose === "signup";
+            const btn = document.getElementById(isSignup ? "btnVerifySignupOtp" : "btnVerifySigninOtp");
+            btn.disabled = true;
+
+            const inputs = Array.from(document.querySelectorAll(`[data-otp-group="${purpose}"] .otp-digit`));
+            const otp = inputs.map(i => i.value.trim()).join("");
+            const email = isSignup
+                ? document.getElementById("signupEmail").value.trim()
+                : document.getElementById("signinEmailOtp").value.trim();
+
+            try {
+                const res = await fetch("/auth/verify-otp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, otp, purpose })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showError(data.error || "Invalid verification code.");
+                    btn.disabled = false;
+                    return;
+                }
+                window.location.href = data.redirect || "/dashboard";
+            } catch (err) {
+                showError("Network error while verifying OTP.");
+                btn.disabled = false;
+            }
+        }
+
+        document.querySelectorAll(".otp-grid").forEach(grid => {
+            const digits = Array.from(grid.querySelectorAll(".otp-digit"));
+            digits.forEach((input, idx) => {
+                input.addEventListener("input", e => {
+                    const clean = e.target.value.replace(/\D/g, "");
+                    e.target.value = clean.slice(-1);
+                    if (clean && idx < digits.length - 1) {
+                        digits[idx + 1].focus();
+                    }
+                });
+
+                input.addEventListener("keydown", e => {
+                    if (e.key === "Backspace" && !input.value && idx > 0) {
+                        digits[idx - 1].focus();
+                    }
+                });
+
+                input.addEventListener("paste", e => {
+                    e.preventDefault();
+                    const pasted = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
+                    pasted.split("").forEach((ch, i) => {
+                        if (digits[i]) digits[i].value = ch;
+                    });
+                    const targetIdx = Math.min(pasted.length, digits.length - 1);
+                    digits[targetIdx].focus();
+                });
+            });
+        });
+
+        if (currentMode === "signup") {
+            switchMode("signup");
+        }
+    </script>
+</body>
+</html>
